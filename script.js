@@ -53,9 +53,41 @@ function renderState({ celebrated = false, resetHint = null } = {}) {
   }
 
   if (celebrated) {
-    celebrationMessage.textContent = "Congratulations! You completed 3 alternations.";
+    celebrationMessage.textContent = "Ты выйграл";
+    triggerCelebration();
   }
   celebrationMessage.hidden = !celebrated;
+}
+
+const CONFETTI_COLORS = ["#fbbf24", "#f97316", "#ef4444", "#22c55e", "#3b82f6", "#a855f7"];
+const CONFETTI_PIECES = 60;
+const CELEBRATION_DURATION_MS = 3200;
+
+function triggerCelebration() {
+  document.body.classList.add("state-celebrate");
+  spawnConfetti();
+  window.setTimeout(() => {
+    document.body.classList.remove("state-celebrate");
+  }, CELEBRATION_DURATION_MS);
+}
+
+function spawnConfetti() {
+  const layer = document.getElementById("confetti-layer");
+  if (!layer) return;
+  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (prefersReducedMotion) return;
+  layer.replaceChildren();
+  for (let i = 0; i < CONFETTI_PIECES; i++) {
+    const piece = document.createElement("span");
+    piece.className = "confetti-piece";
+    piece.style.left = `${Math.random() * 100}%`;
+    piece.style.background = CONFETTI_COLORS[i % CONFETTI_COLORS.length];
+    piece.style.animationDelay = `${Math.random() * 0.4}s`;
+    piece.style.animationDuration = `${1.6 + Math.random() * 1.4}s`;
+    piece.style.transform = `rotate(${Math.random() * 360}deg)`;
+    layer.appendChild(piece);
+  }
+  window.setTimeout(() => layer.replaceChildren(), CELEBRATION_DURATION_MS);
 }
 
 function handleClick(buttonId) {
